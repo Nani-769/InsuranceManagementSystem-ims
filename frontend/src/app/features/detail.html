@@ -1,0 +1,79 @@
+<div class="page-head">
+  <h2>{{ page.title }} details</h2>
+  <a pButton [routerLink]="'/' + page.name" icon="pi pi-arrow-left" label="Back to {{ page.title }}" severity="secondary" [outlined]="true" class="noprint"></a>
+</div>
+@if (error) { <p-message severity="error" [text]="error" /> }
+@if (record) {
+  @if (mayEdit) { <div class="toolbar noprint">
+    <a pButton [routerLink]="'/' + page.name" [queryParams]="{ edit: record._id }" icon="pi pi-pencil" label="Edit this record" [outlined]="true"></a>
+    @if (page.name === 'policies') { <p-button label="Renew for 1 year" icon="pi pi-refresh" (onClick)="renew()" /> }
+  </div> }
+
+  <p-card>
+    <div class="detail-grid">
+      @for (f of page.fields; track f.key) {
+        <div><small>{{ f.label }}</small>
+          @if (f.key === 'status') { <p-tag [value]="record.status" [severity]="tag(record.status)" /> } @else { <strong>{{ show(record, f.key) || '—' }}</strong> }</div>
+      }
+      @if (page.name === 'claims' || page.name === 'payments') { <div><small>Customer</small><strong>{{ record.customer?.fullName }}</strong></div> }
+    </div>
+  </p-card>
+
+  @if (page.name === 'payments') {
+    <h3>Receipt</h3>
+    @if (record.status === 'Paid') {
+      <p-card header="Premium Payment Receipt" styleClass="receipt">
+        <p>Receipt no: {{ record._id.slice(-8).toUpperCase() }}</p>
+        <p>Customer: {{ record.customer?.fullName }}</p>
+        <p>Policy: {{ record.policy?.policyNumber }}</p>
+        <p>Amount paid: ₹{{ record.amount | number }}</p>
+        <p style="margin:0">Paid on: {{ record.paidDate?.slice(0, 10) }}</p>
+      </p-card>
+      <p-button class="noprint" label="Print receipt" icon="pi pi-print" severity="secondary" [outlined]="true" (onClick)="print()" [style]="{ marginTop: '12px', display: 'inline-block' }" />
+    } @else { <p>A receipt is available once this premium is paid.</p> }
+  }
+
+  @if (page.name === 'claims') {
+    <h3>Claim history</h3>
+    <p-table [value]="record.history ?? []" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header"><tr><th>Status</th><th>Changed by</th><th>When</th></tr></ng-template>
+      <ng-template pTemplate="body" let-h><tr><td><p-tag [value]="h.status" [severity]="tag(h.status)" /></td><td>{{ h.by }}</td><td>{{ h.at?.slice(0, 16)?.replace('T', ' ') }}</td></tr></ng-template>
+      <ng-template pTemplate="emptymessage"><tr><td colspan="3">No history yet.</td></tr></ng-template>
+    </p-table>
+    @if (record.rejectionReason) { <p-message severity="warn" [text]="'Rejection reason: ' + record.rejectionReason" [style]="{ marginTop: '12px' }" /> }
+  }
+
+  @if (related.policies) {
+    <h3>Policies of this customer</h3>
+    <p-table [value]="related.policies" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header"><tr><th>Policy</th><th>Type</th><th>Status</th></tr></ng-template>
+      <ng-template pTemplate="body" let-p><tr><td><a [routerLink]="['/policies', p._id]">{{ p.policyNumber }}</a></td><td>{{ p.policyType }}</td><td><p-tag [value]="p.status" [severity]="tag(p.status)" /></td></tr></ng-template>
+      <ng-template pTemplate="emptymessage"><tr><td colspan="3">No policies yet.</td></tr></ng-template>
+    </p-table>
+  }
+  @if (page.name === 'policies') {
+    <h3>Coverage used</h3><p>₹{{ related.coverageUsed | number }} of ₹{{ record.coverage | number }} (approved and settled claims)</p>
+    <h3>Renewal history</h3>
+    <p-table [value]="record.renewals ?? []" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header"><tr><th>Previous end</th><th>New end</th><th>By</th><th>On</th></tr></ng-template>
+      <ng-template pTemplate="body" let-r><tr><td>{{ r.previousEnd?.slice(0, 10) }}</td><td>{{ r.newEnd?.slice(0, 10) }}</td><td>{{ r.by }}</td><td>{{ r.at?.slice(0, 10) }}</td></tr></ng-template>
+      <ng-template pTemplate="emptymessage"><tr><td colspan="4">Not renewed yet.</td></tr></ng-template>
+    </p-table>
+  }
+  @if (related.claims) {
+    <h3>Claims on this policy</h3>
+    <p-table [value]="related.claims" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header"><tr><th>Amount</th><th>Description</th><th>Status</th></tr></ng-template>
+      <ng-template pTemplate="body" let-c><tr><td><a [routerLink]="['/claims', c._id]">₹{{ c.amount | number }}</a></td><td>{{ c.description }}</td><td><p-tag [value]="c.status" [severity]="tag(c.status)" /></td></tr></ng-template>
+      <ng-template pTemplate="emptymessage"><tr><td colspan="3">No claims yet.</td></tr></ng-template>
+    </p-table>
+  }
+  @if (related.payments) {
+    <h3>Premium payments on this policy</h3>
+    <p-table [value]="related.payments" styleClass="p-datatable-sm">
+      <ng-template pTemplate="header"><tr><th>Amount</th><th>Due</th><th>Status</th></tr></ng-template>
+      <ng-template pTemplate="body" let-m><tr><td><a [routerLink]="['/payments', m._id]">₹{{ m.amount | number }}</a></td><td>{{ m.dueDate?.slice(0, 10) }}</td><td><p-tag [value]="m.status" [severity]="tag(m.status)" /></td></tr></ng-template>
+      <ng-template pTemplate="emptymessage"><tr><td colspan="3">No payments yet.</td></tr></ng-template>
+    </p-table>
+  }
+}

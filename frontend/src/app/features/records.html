@@ -1,0 +1,96 @@
+<div class="page-head">
+  <h2>{{ page.title }}</h2>
+  @if (may('create')) { <p-button [label]="page.addLabel" icon="pi pi-plus" (onClick)="open()" /> }
+</div>
+
+@if (summary) {
+  <div class="stats">
+    <p-card><div class="stat"><span class="icon pi pi-check-circle"></span><div><small>Paid</small><strong>₹{{ (summary.totals.Paid ?? 0) | number }}</strong></div></div></p-card>
+    <p-card><div class="stat"><span class="icon pi pi-clock"></span><div><small>Pending</small><strong>₹{{ (summary.totals.Pending ?? 0) | number }}</strong></div></div></p-card>
+    <p-card><div class="stat"><span class="icon pi pi-exclamation-circle"></span><div><small>Overdue</small><strong>₹{{ (summary.totals.Overdue ?? 0) | number }}</strong></div></div></p-card>
+  </div>
+  <p-card header="Upcoming dues (next 30 days)" styleClass="mb-3" [style]="{ marginBottom: '16px' }">
+    @for (u of summary.upcoming; track u._id) {
+      <p style="margin:4px 0">{{ u.customer?.fullName }} · {{ u.policy?.policyNumber }}: ₹{{ u.amount | number }} due {{ u.dueDate.slice(0, 10) }}</p>
+    } @empty { <p style="margin:0">No dues in the next 30 days.</p> }
+  </p-card>
+}
+
+<div class="toolbar">
+  <p-select [options]="byChoices" optionLabel="label" optionValue="value" [(ngModel)]="by" ariaLabel="Search by" />
+  <p-autocomplete [(ngModel)]="search" [suggestions]="suggestions" optionLabel="label" [delay]="300" appendTo="body" placeholder="Type to search"
+    (completeMethod)="suggest($event.query)" (onSelect)="pick($event.value)" (keyup.enter)="apply()">
+    <ng-template let-o pTemplate="item"><div class="hit"><strong>{{ o.name }}</strong><small>@if (o.policy) { Policy: {{ o.policy }} · }ID: {{ o._id }}</small></div></ng-template>
+  </p-autocomplete>
+  @if (statuses) { <p-select [options]="statusChoices" optionLabel="label" optionValue="value" [(ngModel)]="status" [showClear]="true" placeholder="All statuses" (onChange)="apply()" /> }
+  @if (page.filters) {
+    <input pInputText [(ngModel)]="city" placeholder="City" (keyup.enter)="apply()">
+    <p-datepicker [(ngModel)]="from" placeholder="Registered from" dateFormat="yy-mm-dd" [showIcon]="true" [showClear]="true" appendTo="body" (onSelect)="apply()" (onClear)="apply()" />
+    <p-datepicker [(ngModel)]="to" placeholder="Registered to" dateFormat="yy-mm-dd" [showIcon]="true" [showClear]="true" appendTo="body" (onSelect)="apply()" (onClear)="apply()" />
+  }
+  <p-button label="Search" icon="pi pi-filter" (onClick)="apply()" />
+  <p-button label="Clear" icon="pi pi-filter-slash" severity="secondary" [outlined]="true" (onClick)="clearFilters()" />
+</div>
+
+@if (error && !showForm) { <p-message severity="error" [text]="error" styleClass="mb-2" /> }
+
+<p-dialog [(visible)]="showForm" [modal]="true" [draggable]="false" [style]="{ width: '40rem', maxWidth: '95vw' }"
+  [header]="editId ? 'Edit ' + page.singular : (page.name === 'customers' ? 'Customer registration' : page.addLabel)">
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="form-grid">
+      @for (f of page.fields; track f.key) {
+        <div [class.full]="f.full || f.textarea">
+          <label [attr.for]="'f-' + f.key">{{ f.label }}@if (!f.optional && f.key !== 'registrationDate') { <span class="req"> *</span> }</label>
+          @if (f.source) {
+            <p-select [inputId]="'f-' + f.key" [formControlName]="f.key" [options]="options[f.key]" optionLabel="label" optionValue="_id" [filter]="true" filterBy="label"
+              placeholder="Select {{ f.label.toLowerCase() }}" appendTo="body" [ngClass]="{ 'ng-invalid ng-dirty': invalid(f) }" (onFilter)="find(f.key, f.source, $event.filter)" />
+          } @else if (f.options) {
+            <p-select [inputId]="'f-' + f.key" [formControlName]="f.key" [options]="f.options" placeholder="Select {{ f.label.toLowerCase() }}" appendTo="body" [ngClass]="{ 'ng-invalid ng-dirty': invalid(f) }" />
+          } @else if (f.type === 'date') {
+            <p-datepicker [inputId]="'f-' + f.key" [formControlName]="f.key" dateFormat="yy-mm-dd" [showIcon]="true" [showClear]="true" appendTo="body"
+              [maxDate]="f.key === 'dateOfBirth' ? today : null" placeholder="yyyy-mm-dd" [ngClass]="{ 'ng-invalid ng-dirty': invalid(f) }" />
+          } @else if (f.type === 'number') {
+            <p-inputnumber [inputId]="'f-' + f.key" [formControlName]="f.key" mode="currency" currency="INR" locale="en-IN" [min]="0" [ngClass]="{ 'ng-invalid ng-dirty': invalid(f) }" />
+          } @else if (f.textarea) {
+            <textarea pTextarea [id]="'f-' + f.key" [formControlName]="f.key" rows="3" [placeholder]="f.placeholder ?? ''" [class.ng-invalid]="invalid(f)" [class.ng-dirty]="invalid(f)"></textarea>
+          } @else if (f.keyfilter) {
+            <input pInputText [id]="'f-' + f.key" [formControlName]="f.key" [pKeyFilter]="f.keyfilter" [maxlength]="f.maxlength ?? 100" [placeholder]="f.placeholder ?? ''" [class.ng-invalid]="invalid(f)" [class.ng-dirty]="invalid(f)">
+          } @else {
+            <input pInputText [id]="'f-' + f.key" [type]="f.type ?? 'text'" [formControlName]="f.key" [placeholder]="f.placeholder ?? ''" [class.ng-invalid]="invalid(f)" [class.ng-dirty]="invalid(f)">
+          }
+          @if (invalid(f)) { <small class="err">{{ errorText(f) }}</small> }
+        </div>
+      }
+    </div>
+    @if (error) { <p-message severity="error" [text]="error" styleClass="mt-3" [style]="{ marginTop: '12px' }" /> }
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
+      <p-button label="Cancel" severity="secondary" [outlined]="true" (onClick)="showForm = false" />
+      <p-button [label]="page.name === 'customers' && !editId ? 'Register' : 'Save'" icon="pi pi-check" type="submit" [loading]="saving" />
+    </div>
+  </form>
+</p-dialog>
+
+<p-table [value]="items" [loading]="loading" [scrollable]="true" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '48rem' }" dataKey="_id">
+  <ng-template pTemplate="header">
+    <tr>@for (f of page.fields; track f.key) { <th>{{ f.label }}</th> }<th style="width:1%;white-space:nowrap">Actions</th></tr>
+  </ng-template>
+  <ng-template pTemplate="body" let-item>
+    <tr>
+      @for (f of page.fields; track f.key) {
+        <td>@if (f.key === 'status') { <p-tag [value]="item.status" [severity]="tag(item.status)" /> } @else { {{ show(item, f.key) }} }</td>
+      }
+      <td style="white-space:nowrap">
+        <a pButton [routerLink]="['/', page.name, item._id]" icon="pi pi-eye" [text]="true" [rounded]="true" severity="secondary" size="small" pTooltip="View" aria-label="View"></a>
+        @if (may('edit')) { <p-button icon="pi pi-pencil" [text]="true" [rounded]="true" severity="secondary" size="small" pTooltip="Edit" ariaLabel="Edit" (onClick)="open(item)" /> }
+        @if (may('edit') && page.name === 'payments' && item.status !== 'Paid') { <p-button label="Mark as paid" icon="pi pi-check" [text]="true" size="small" (onClick)="quick(item, 'Paid')" /> }
+        @if (approver && may('edit') && page.name === 'claims' && (item.status === 'Submitted' || item.status === 'Under Review')) {
+          <p-button icon="pi pi-check-circle" [text]="true" [rounded]="true" severity="success" size="small" pTooltip="Approve" ariaLabel="Approve" (onClick)="quick(item, 'Approved')" />
+          <p-button icon="pi pi-times-circle" [text]="true" [rounded]="true" severity="warn" size="small" pTooltip="Reject" ariaLabel="Reject" (onClick)="quick(item, 'Rejected')" />
+        }
+        @if (may('delete')) { <p-button icon="pi pi-trash" [text]="true" [rounded]="true" severity="danger" size="small" pTooltip="Delete" ariaLabel="Delete" (onClick)="remove(item._id)" /> }
+      </td>
+    </tr>
+  </ng-template>
+  <ng-template pTemplate="emptymessage"><tr><td [attr.colspan]="page.fields.length + 1">No records found.</td></tr></ng-template>
+</p-table>
+<p-paginator [rows]="10" [totalRecords]="total" [first]="(pageNo - 1) * 10" (onPageChange)="onPage($event)" [showCurrentPageReport]="true" currentPageReportTemplate="{first}–{last} of {totalRecords} records" />

@@ -1,0 +1,16 @@
+{
+ "name": "ims-api",
+ "type": "module",
+ "scripts": {
+  "start": "node --env-file=.env src/server.js",
+  "test-db": "node --env-file=.env test-db.js",
+  "seed": "node --env-file=.env src/seed.js"
+ },
+ "dependencies": {
+  "express": "^5.1.0",
+  "mongoose": "^8.9.0",
+  "jsonwebtoken": "^9.0.2",
+  "bcryptjs": "^2.4.3",
+  "cors": "^2.8.5"
+ }
+}

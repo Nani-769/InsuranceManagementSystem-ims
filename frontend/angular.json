@@ -1,0 +1,15 @@
+{"version":1,"projects":{"ims":{"projectType":"application","root":"","architect":{
+"build":{"builder":"@angular-devkit/build-angular:application","options":{"outputPath":"dist","index":"src/index.html","browser":"src/main.ts","polyfills":["zone.js"],"tsConfig":"tsconfig.json","styles": ["node_modules/primeicons/primeicons.css", "src/styles.css"]}},
+"serve": {
+  "builder": "@angular-devkit/build-angular:dev-server",
+  "options": {
+    "buildTarget": "ims:build"
+  }
+}
+}
+}
+},
+"cli": {
+"analytics": "936f8cfe-d3f1-4edc-836e-fdc6449f521a"
+}
+}
