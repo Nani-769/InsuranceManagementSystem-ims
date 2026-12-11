@@ -3,7 +3,7 @@ import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of, tap, throwError } from 'rxjs';
 
-export const API = 'http://localhost:3000/api';
+export const API = 'https://insurancemanagementsystem-ims-1.onrender.com/api';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
