@@ -3,7 +3,8 @@
 //      npm run seed -- --reset   (deletes ALL customers, policies, claims, payments first; users are kept)
 import mongoose from 'mongoose';
 import { Customer, Policy, Claim, Payment } from './models.js';
-let dotenv = require('dotenv');
+import dotenv from 'dotenv';
+
 dotenv.config();
 const uri = process.env.MONGO_URI ?? process.env.MONGODB_URI;
 if (!uri) throw new Error('Set MONGO_URI in .env');

@@ -3,7 +3,7 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-let dotenv = require('dotenv');
+import dotenv from 'dotenv';
 dotenv.config();
 import { User, Customer, Policy, Claim, Payment, Role } from './models.js';
 import { PERMISSIONS, expand, permissionsOf, seedRoles } from './access.js';
