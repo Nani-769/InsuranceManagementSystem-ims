@@ -3,13 +3,13 @@
 //      npm run seed -- --reset   (deletes ALL customers, policies, claims, payments first; users are kept)
 import mongoose from 'mongoose';
 import { Customer, Policy, Claim, Payment } from './models.js';
-
+require('dotenv').config();
 const uri = process.env.MONGO_URI ?? process.env.MONGODB_URI;
 if (!uri) throw new Error('Set MONGO_URI in .env');
 const day = (n) => new Date(Date.now() + n * 864e5);
 const dob = (s) => new Date(s);
 
-const customers = [
+const customers = [MONGODB_URI
   { fullName: 'Venkata Ramana Reddy', email: 'ramana.reddy@example.com', mobile: '9848012345', dateOfBirth: dob('1985-03-14'),
     address: '12-4-56, Gandhi Nagar, Vijayawada, Andhra Pradesh 520010' },
   { fullName: 'Lakshmi Priya Natarajan', email: 'priya.natarajan@example.com', mobile: '9840123456', dateOfBirth: dob('1990-07-22'),

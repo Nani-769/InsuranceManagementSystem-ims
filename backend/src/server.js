@@ -3,10 +3,11 @@ import cors from 'cors';
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+require('dotenv').config();
 import { User, Customer, Policy, Claim, Payment, Role } from './models.js';
 import { PERMISSIONS, expand, permissionsOf, seedRoles } from './access.js';
 
-const { MONGO_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, PORT = 3000 } = process.env;
+const { MONGO_URI, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, PORT = 3000 } = process.env ;
 if (!MONGO_URI || !JWT_SECRET) throw new Error('Set MONGO_URI and JWT_SECRET in .env');
 const app = express();
 app.use(cors(), express.json());
@@ -296,7 +297,7 @@ app.use((err, req, res, next) => {
     : err.name === 'ValidationError' ? Object.values(err.errors).map((e) => e.message).join(', ') : err.message });
 });
 
-await mongoose.connect(MONGO_URI);
+await mongoose.connect(process.env.MONGODB_URI ?? MONGO_URI, { serverSelectionTimeoutMS: 10000 }  );
 await seedRoles();
 if (ADMIN_EMAIL && ADMIN_PASSWORD && !(await User.exists({}))) {
   await User.create({ email: ADMIN_EMAIL, password: await bcrypt.hash(ADMIN_PASSWORD, 10), role: 'admin' });
