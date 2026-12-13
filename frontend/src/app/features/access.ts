@@ -14,7 +14,7 @@ export class DeniedComponent {}
 @Component({ standalone: true, imports: [FormsModule, ButtonModule, InputTextModule], template: `
 <div class="page-head"><h2>Access control</h2></div>
 <form class="toolbar" (ngSubmit)="add()">
-  <input pInputText name="name" [(ngModel)]="name" placeholder="New role, e.g. agent" maxlength="30">
+  <input pInputText name="name" [(ngModel)]="name" placeholder="Add New role" maxlength="30">
   <p-button type="submit" label="Add role" icon="pi pi-plus" [disabled]="name.trim().length < 2" />
 </form>
 <div style="overflow-x:auto"><table class="matrix">

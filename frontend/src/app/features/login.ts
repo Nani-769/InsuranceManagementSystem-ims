@@ -18,7 +18,7 @@ import { API } from '../core/api';
     :host { display: block; }
     .page { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; padding: 12px; background: #f5f7fc; box-sizing: border-box; }
     .hero { position: relative; overflow: hidden; border-radius: 24px; color: #fff; padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; gap: 22px;
-      background: radial-gradient(900px 500px at 85% 0%, #3b6cf0 0%, transparent 60%), radial-gradient(700px 500px at 0% 100%, #0b2a8a 0%, transparent 65%), linear-gradient(160deg, #1d4ed8, #1e3a8a); }
+      background: radial-gradient(900px 500px at 85% 0%, #86f03b 0%, transparent 60%), radial-gradient(700px 500px at 0% 100%, #7a0b8a 0%, transparent 65%), linear-gradient(160deg, #1dd8cb33, #1e3a8a); }
     .hero::before, .hero::after { content: ''; position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); pointer-events: none; }
     .hero::before { width: 520px; height: 520px; right: -170px; bottom: -190px; }
     .hero::after { width: 320px; height: 320px; right: -60px; bottom: -80px; background: rgba(255,255,255,.04); }
@@ -37,7 +37,7 @@ import { API } from '../core/api';
     .copy { margin-top: auto; font-size: 12px; color: rgba(255,255,255,.7); }
 
     .side { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 16px; }
-    .card { width: 100%; max-width: 460px; background: #fff; border: 1px solid #e6eaf3; border-radius: 24px; padding: clamp(24px, 4vw, 36px); box-shadow: 0 20px 50px rgba(30,58,138,.08); }
+    .card { width: 100%; max-width: 460px; background: #fff; border: 1px solid #e6eaf3;  padding: clamp(24px, 4vw, 36px); box-shadow: 0 20px 50px rgba(30,58,138,.08); }
     .card h2 { margin: 0 0 6px; font-size: clamp(26px, 3vw, 32px); font-weight: 800; color: #0f172a; letter-spacing: -.02em; }
     .card .sub { margin: 0 0 24px; color: #64748b; font-size: 14px; line-height: 1.5; }
     .field { display: block; margin: 0 0 18px; }
@@ -90,7 +90,7 @@ import { API } from '../core/api';
 <div class="page">
   <section class="hero" aria-label="About this app">
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10" /></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="#bfe43a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10" /></svg>
       Insurance Management
     </div>
     <span class="pill">Made for your insurance team</span>
@@ -109,35 +109,30 @@ import { API } from '../core/api';
 
   <section class="side">
     <div class="card">
-      <h2>{{ greeting }}, welcome back</h2>
-      <p class="sub">Good to see you again. Sign in to pick up where you left off.</p>
+      <h2> welcome </h2>
+ 
 
       <form [formGroup]="form" (ngSubmit)="login()" novalidate>
         <div class="field"><label class="label" for="email">Email address</label>
           <p-iconfield><p-inputicon styleClass="pi pi-envelope" />
-            <input pInputText id="email" formControlName="email" type="email" inputmode="email" autocomplete="username" placeholder="you@company.com" class="full"
+            <input pInputText id="email" formControlName="email" type="email" inputmode="email" autocomplete="username" placeholder="your@gmail.com" class="full"
                    [class.ng-invalid]="shown('email')" [class.ng-dirty]="shown('email')" [attr.aria-invalid]="shown('email')" autofocus>
           </p-iconfield>
           @if (shown('email')) { <p class="msg">Please enter your email address, like name&#64;company.com</p> }
         </div>
 
         <div class="field"><label class="label" for="password">Password</label>
-          <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true" autocomplete="current-password" placeholder="Your password"
+          <p-password inputId="password" formControlName="password" [feedback]="false" [toggleMask]="true" autocomplete="current-password" placeholder="Enter password"
                       styleClass="full" inputStyleClass="full" [style]="{ width: '100%' }" [class.ng-invalid]="shown('password')" [class.ng-dirty]="shown('password')" />
           @if (shown('password')) { <p class="msg">Please enter your password</p> }
         </div>
 
-        <div class="row">
-          <label class="remember"><p-checkbox [(ngModel)]="remember" [ngModelOptions]="{ standalone: true }" [binary]="true" inputId="remember" /> <span>Remember me</span></label>
-          <button type="button" class="link" (click)="forgot = !forgot" [attr.aria-expanded]="forgot">Forgot password?</button>
-        </div>
-        @if (forgot) { <p class="help">No worries, it happens. Ask your administrator to reset it for you from the <strong>Users</strong> screen, then sign in with the new password.</p> }
-
+  
         <p-button type="submit" [label]="loading ? 'Signing you in…' : 'Sign in'" [icon]="loading ? 'pi pi-spin pi-spinner' : 'pi pi-arrow-right'" iconPos="right" [disabled]="loading" styleClass="submit" size="large" [style]="{ width: '100%' }" />
         <div aria-live="polite">@if (error) { <p-message severity="error" [text]="error" styleClass="alert" [style]="{ marginTop: '16px', width: '100%' }" /> }</div>
       </form>
     </div>
-    <p class="foot">Trouble signing in? Your administrator can help.</p>
+   
   </section>
 </div>`
 })
@@ -176,3 +171,10 @@ export class LoginComponent {
     });
   }
 }
+      // <div class="row">
+      //     <label class="remember"><p-checkbox [(ngModel)]="remember" [ngModelOptions]="{ standalone: true }" [binary]="true" inputId="remember" /> <span>Remember me</span></label>
+      //     <button type="button" class="link" (click)="forgot = !forgot" [attr.aria-expanded]="forgot">Forgot password?</button>
+      //   </div>
+      //   @if (forgot) { <p class="help">No worries, it happens. Ask your administrator to reset it for you from the <strong>Users</strong> screen, then sign in with the new password.</p> }
+// .card { width: 100%; max-width: 460px; background: #fff; border: 1px solid #e6eaf3; border-radius: 24px; padding: clamp(24px, 4vw, 36px); box-shadow: 0 20px 50px rgba(30,58,138,.08); }
+//border-radius: 24px;

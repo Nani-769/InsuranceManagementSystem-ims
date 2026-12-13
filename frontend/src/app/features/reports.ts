@@ -12,16 +12,7 @@ import { toIso } from './records.config';
 @Component({ standalone: true, imports: [FormsModule, ButtonModule, CardModule, DatePickerModule, MessageModule, TableModule], template: `
 <div class="page-head"><h2>Reports</h2></div>
 <p-card>
-  <div class="toolbar">
-    <p-datepicker [(ngModel)]="from" placeholder="From" dateFormat="yy-mm-dd" [showIcon]="true" [showClear]="true" appendTo="body" />
-    <p-datepicker [(ngModel)]="to" placeholder="To" dateFormat="yy-mm-dd" [showIcon]="true" [showClear]="true" appendTo="body" />
-  </div>
-  <div class="toolbar">
-    @for (n of names; track n) {
-      <p-button [label]="'Export ' + n + ' CSV'" icon="pi pi-download" (onClick)="download(n)" />
-      <p-button [label]="'Preview ' + n" icon="pi pi-eye" severity="secondary" [outlined]="true" (onClick)="show(n)" />
-    }
-  </div>
+ <h2>Reports Work in progress...</h2>
 </p-card>
 @if (error) { <p-message severity="error" [text]="error" [style]="{ marginTop: '12px' }" /> }
 @if (preview) {
@@ -53,3 +44,14 @@ export class ReportsComponent {
     });
   }
 }
+
+//  <div class="toolbar">
+//     <p-datepicker [(ngModel)]="from" placeholder="From" dateFormat="yy-mm-dd" [showIcon]="true" [showClear]="true" appendTo="body" />
+//     <p-datepicker [(ngModel)]="to" placeholder="To" dateFormat="yy-mm-dd" [showIcon]="true" [showClear]="true" appendTo="body" />
+//   </div>
+//   <div class="toolbar">
+//     @for (n of names; track n) {
+//       <p-button [label]="'Export ' + n + ' CSV'" icon="pi pi-download" (onClick)="download(n)" />
+//       <p-button [label]="'Preview ' + n" icon="pi pi-eye" severity="secondary" [outlined]="true" (onClick)="show(n)" />
+//     }
+//   </div>
